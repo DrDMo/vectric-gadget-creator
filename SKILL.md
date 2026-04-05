@@ -12,6 +12,7 @@ Generate these files (save to the current directory or `C:\Users\darin\Documents
 
 1. `<Gadget Name>.lua` — the complete gadget source
 2. `INSTALL.txt` — installation instructions
+3. `<Gadget Name>.vgadget` — the installable package (ZIP archive containing the above two files)
 
 If the user hasn't specified a name, invent a clear descriptive one.
 
@@ -133,4 +134,26 @@ Expected structure:
 2. Identify the inputs the user will need (dimensions, options, toggles).
 3. Scaffold a complete, runnable `.lua` file — not a skeleton with TODO stubs. Include real logic where the behavior is clear; use `DisplayMessageBox("Not yet implemented")` only for genuinely open-ended parts.
 4. Write `INSTALL.txt`.
-5. Tell the user the file paths and how to install.
+5. Package the gadget into a `.vgadget` file using PowerShell (Windows) or `zip` (Mac/Linux). The `.vgadget` is a ZIP archive containing a folder named `<Gadget Name>` with both files inside:
+
+   **Windows (PowerShell):**
+   ```powershell
+   $name = "<Gadget Name>"
+   $out  = "$name.vgadget"
+   $tmp  = Join-Path $env:TEMP $name
+   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+   Copy-Item "$name.lua", "INSTALL.txt" -Destination $tmp
+   Compress-Archive -Path $tmp -DestinationPath $out -Force
+   Remove-Item $tmp -Recurse -Force
+   ```
+
+   **Mac/Linux:**
+   ```bash
+   name="<Gadget Name>"
+   mkdir -p "/tmp/$name"
+   cp "$name.lua" INSTALL.txt "/tmp/$name/"
+   (cd /tmp && zip -r "$OLDPWD/$name.vgadget" "$name")
+   rm -rf "/tmp/$name"
+   ```
+
+6. Tell the user the full paths of all three generated files and remind them that `.vgadget` can be installed via **Gadgets → Install Gadget** in VCarve Pro or Aspire.
